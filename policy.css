@@ -284,8 +284,56 @@ body:has(#ptPolicy) p.pd-meta span,body:has(#ptPolicy) p.pd-meta span+span,body:
 body:has(#ptPolicy) p.pd-chip{border-color:rgba(249,237,235,.4)}
 .pd-note-d{display:none}
 @media(min-width:1001px){
-body:has(#ptPolicy) .pd-note-m{display:none}
 body:has(#ptPolicy) .pd-nav{max-height:calc(100vh - 116px);overflow-y:auto;scrollbar-width:none}
-body:has(#ptPolicy) .pd-note-d{display:block;margin:18px 8px 6px;padding-top:16px;border-top:1px solid rgba(21,74,115,.3);font:400 13px/19px "Cabinet Grotesk",sans-serif;color:#2e3e41}
+body:has(#ptPolicy) .pd-note-d{display:block;margin:18px 8px 6px;padding-top:0;border-top:0;font:400 13px/19px "Cabinet Grotesk",sans-serif;color:#2e3e41}
 body:has(#ptPolicy) .pd-note-d b{display:block;color:#000;font-weight:500;margin-bottom:4px}
 }
+
+
+/* detail page: the policy card is the only card; sections are open text split by rules */
+body:has(#ptPolicy) .pd-sec{margin:0;padding:30px 0 34px;border-top:2px solid rgba(21,74,115,.3)}
+body:has(#ptPolicy) .pd-sec:first-child{padding-top:0;border-top:0}
+body:has(#ptPolicy) .pd-sec h2{margin-bottom:18px}
+body:has(#ptPolicy) .pd-card{background:none;padding:0}
+body:has(#ptPolicy) .pd-card>:not(.pd-btn){max-width:78ch}
+body:has(#ptPolicy) .pd-faq{gap:0}
+body:has(#ptPolicy) .pd-q{background:none;border-top:1px solid rgba(21,74,115,.3)}
+body:has(#ptPolicy) .pd-q:first-child{border-top:0}
+body:has(#ptPolicy) .pd-q button{padding:18px 0}
+body:has(#ptPolicy) .pd-q:first-child button{padding-top:0}
+body:has(#ptPolicy) .pd-q .a{padding:0 0 20px 42px}
+body:has(#ptPolicy) .pd-q .a p{padding:0;border:0}
+@media(min-width:1001px){body:has(#ptPolicy) .pd-nav{padding:18px 0 0;background:none}}
+@media(max-width:700px){body:has(#ptPolicy) .pd-q .a{padding-left:0}}
+@media print{body:has(#ptPolicy) .pd-sec{border-top-color:#ccc}}
+
+/* sections that expand and collapse */
+body:has(#ptPolicy) .pd-sec.pd-col{padding:0}
+body:has(#ptPolicy) .pd-sec.pd-col h2{margin:0}
+.pd-col h2 button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:22px 0;cursor:pointer}
+.pd-col h2 button:focus-visible{outline:3px solid #1b6698;outline-offset:-3px}
+.pd-col h2 .c{margin-left:auto;display:flex;transition:transform .2s}
+.pd-col.open h2 .c{transform:rotate(180deg)}
+body:has(#ptPolicy) .pd-col .pd-fold>.pd-card{padding-bottom:32px}
+@media print{.pd-col h2 .c{display:none}}
+
+/* the policy card and its disclaimer stay in place while the sections scroll */
+@media(min-width:1001px){
+body:has(#ptPolicy) .pd-note-m{display:none}
+body:has(#ptPolicy) .pd-side{position:sticky;top:112px;align-self:start;max-height:calc(100vh - 128px);overflow-y:auto;scrollbar-width:none}
+}
+/* shorter screens: a tighter card, so the disclaimer still fits */
+@media(min-width:1001px) and (max-height:860px){
+body:has(#ptPolicy) .pd-top{padding:24px 24px 20px}
+body:has(#ptPolicy) .pd-emb{width:72px;height:72px;margin-bottom:14px}
+body:has(#ptPolicy) .pd-emb svg{width:34px;height:34px}
+body:has(#ptPolicy) .pd-top h1{font-size:21px;line-height:27px}
+body:has(#ptPolicy) p.pd-meta{margin-top:12px}
+body:has(#ptPolicy) p.pd-meta span{padding:6px 0}
+body:has(#ptPolicy) p.pd-chip{padding-top:12px}
+}
+@media print{body:has(#ptPolicy) .pd-side{position:static;max-height:none}}
+body:has(#ptPolicy) .pd-col .pd-fold>.pd-faq{padding-bottom:16px}
+
+/* phone and tablet: the Spotlight stories stack instead of running off the screen */
+@media(max-width:1000px){body:has(#ptPolicy) .spot{grid-template-columns:minmax(0,1fr)}}

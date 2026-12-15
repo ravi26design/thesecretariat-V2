@@ -251,7 +251,7 @@
     ["resource", "Resource", "M4 7h16v10H4zM12 14a2 2 0 100-4 2 2 0 000 4zM7 10v.01M17 14v.01"],
     ["impact", "Impact", "M4 19V9M10 19V5M16 19v-7M22 19H2"],
     ["document", "Policy Document", "M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"],
-    ["faq", "FAQ", "M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9.5a2.5 2.5 0 015 .3c0 1.7-2.5 2-2.5 3.7M12 17h.01"]
+    ["faq", "Frequently Asked Questions", "M12 21a9 9 0 100-18 9 9 0 000 18zM9.5 9.5a2.5 2.5 0 015 .3c0 1.7-2.5 2-2.5 3.7M12 17h.01"]
   ];
   var ALLOW = { UL: 1, OL: 1, LI: 1, STRONG: 1, B: 1, EM: 1, I: 1, P: 1, BR: 1 };
   function clean(html) {
@@ -276,6 +276,21 @@
   }
   function svgIcon(d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; }
 
+  function slide(el, open, apply, end) {
+    var from = el._a ? el.getBoundingClientRect().height : (open ? 0 : el.offsetHeight);
+    var fromOp = el._a ? getComputedStyle(el).opacity : (open ? 0 : 1);
+    if (el._a) { el._a.cancel(); el._a = null; }
+    apply();
+    function done() { el._a = null; el.style.display = el.style.overflow = el.style.boxSizing = ""; if (end) end(); }
+    if (!el.animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return done();
+    el.style.display = "block"; el.style.overflow = "hidden"; el.style.boxSizing = "border-box";
+    var cs = getComputedStyle(el), full = el.getBoundingClientRect().height, top = cs.paddingTop, bottom = cs.paddingBottom;
+    var a = el._a = el.animate([
+      { height: from + "px", opacity: fromOp, paddingTop: from ? top : "0px", paddingBottom: from ? bottom : "0px" },
+      { height: (open ? full : 0) + "px", opacity: open ? 1 : 0, paddingTop: open ? top : "0px", paddingBottom: open ? bottom : "0px" }
+    ], { duration: 420, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+    a.onfinish = function () { done(); a.cancel(); };
+  }
   function initPolicy() {
     var app = $("#ptPolicy");
     if (!app) return;
@@ -303,9 +318,13 @@
       var h = "";
       h += '<div class="pd-body"><div class="pd-side"><header class="pd-top"><span class="pd-emb">' + svgIcon("M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18") + '</span><h1>' + esc(p.name) + "</h1>";
       h += '<p class="pd-meta"><span><small>Year</small>' + esc(p.year) + "</span><span><small>Geography</small>" + esc(geoLabel(p.geo)) + "</span><span><small>Document Type</small>" + esc(p.type) + "</span></p>" + (p.sector ? '<p class="pd-chip">' + esc(p.sector) + "</p>" : "") + "</header>";
-      h += '<aside class="pd-nav" aria-label="Sections"><h3>Sections</h3><ol>' + secs.map(function (s) { return '<li><a href="#pd-' + s[0] + '" data-s="' + s[0] + '"><i>' + svgIcon(s[2]) + "</i>" + (s[0] === "faq" ? "Frequently Asked Questions" : s[1]) + "</a></li>"; }).join("") + '</ol>' + '<p class="pd-note pd-note-d"><b>Data source and disclaimer</b>Policy summaries are prepared from official government documents. Discrepancies in data from government sources may exist. Always refer to the original policy document for authoritative wording before relying on any detail.</p></aside></div><div class="pd-main">';
+      h += '<p class="pd-note pd-note-d"><b>Data source and disclaimer</b>Policy summaries are prepared from official government documents. Discrepancies in data from government sources may exist. Always refer to the original policy document for authoritative wording before relying on any detail.</p></div><div class="pd-main">';
       secs.forEach(function (s) {
-        h += '<section class="pd-sec" id="pd-' + s[0] + '"><h2>' + svgIcon(s[2]) + s[1] + "</h2>";
+        // Overview stays open; every other section folds
+        var folds = s[0] !== "overview", id = "pd-" + s[0], title = svgIcon(s[2]) + s[1];
+        h += '<section class="pd-sec' + (folds ? " pd-col" : "") + '" id="' + id + '">';
+        if (folds) h += '<h2><button type="button" aria-expanded="false" aria-controls="' + id + '-b">' + title + '<span class="c">' + svgIcon("M6 9l6 6 6-6") + '</span></button></h2><div class="pd-fold" id="' + id + '-b" hidden="until-found">';
+        else h += "<h2>" + title + "</h2>";
         if (s[0] === "document") {
           h += '<div class="pd-card pd-doc"><p>' + (pdfUrl ? "Read the original government document for authoritative wording before relying on any detail." : "The original document is not available for this policy.") + "</p>" + (pdfUrl ? '<a class="pd-btn" href="' + pdfUrl + '" target="_blank" rel="noopener">' + svgIcon("M12 3v12M7 10l5 5 5-5M5 21h14") + "Open PDF</a>" : "") + "</div>";
         } else if (s[0] === "faq") {
@@ -316,13 +335,13 @@
           var c = clean((p.s || {})[s[0]]);
           h += '<div class="pd-card">' + (c ? c : '<p class="none">No details available for this section.</p>') + "</div>";
         }
-        h += "</section>";
+        h += (folds ? "</div>" : "") + "</section>";
       });
       h += '<p class="pd-note pd-note-m"><b>Data source and disclaimer</b>Policy summaries are prepared from official government documents. Discrepancies in data from government sources may exist. Always refer to the original policy document for authoritative wording before relying on any detail.</p></div></div>';
       var rel = IDX.filter(function (x) { return x.slug !== p.slug && (x.sector === p.sector || x.geo === p.geo); }).sort(function (a, b) { return (b.sector === p.sector) - (a.sector === p.sector) || b.year - a.year; }).slice(0, 3);
       app.innerHTML = '<div class="pt-wrap">' + h + "</div>" + (rel.length ? '<section class="pd-rel"><div class="pt-wrap"><div class="pt-eyebrow">MORE POLICIES' + (p.sector ? " IN " + esc(p.sector) : "") + '</div><div class="pr-list">' + rel.map(function (x) { return '<a class="pr-card" href="' + policyUrl(x.slug) + '"><div><div class="meta"><span>' + esc(x.year) + "</span><span>" + esc(geoLabel(x.geo)) + "</span></div><h2>" + esc(x.name) + "</h2></div></a>"; }).join("") + "</div></div></section>" : "");
 
-      $$(".pd-q button", app).forEach(function (b) { b.addEventListener("click", function () { var q = b.parentNode, o = q.classList.toggle("open"); b.setAttribute("aria-expanded", o); }); });
+      $$(".pd-q button", app).forEach(function (b) { b.addEventListener("click", function () { var q = b.parentNode, o = !q.classList.contains("open"); slide($(".a", q), o, function () { q.classList.toggle("open", o); b.setAttribute("aria-expanded", o); }); }); });
       var all = $("#pdAll", app), qs = $$(".pd-q", app);
       function allLabel() { if (all) all.textContent = qs.every(function (q) { return q.classList.contains("open"); }) ? "Collapse all" : "Expand all"; }
       if (all) {
@@ -334,30 +353,23 @@
         qs.forEach(function (q) { $("button", q).addEventListener("click", function () { setTimeout(allLabel, 0); }); });
         allLabel();
       }
-      var links = {}; $$(".pd-nav a", app).forEach(function (a) { links[a.dataset.s] = a; });
-      var cur = "";
-      function setOn(id) {
-        if (id === cur) return; cur = id;
-        Object.keys(links).forEach(function (k) { links[k].classList.toggle("on", k === id); });
-        if (innerWidth <= 1000) { var ol = links[id].closest("ol"); ol.scrollTo({ left: links[id].parentNode.offsetLeft - ol.offsetLeft - 16, behavior: "smooth" }); }
+      var cols = $$(".pd-col", app);
+      function fold(sec, open, smooth) {
+        if (!sec.classList.contains("pd-col")) return;
+        var body = $(".pd-fold", sec);
+        function apply() { sec.classList.toggle("open", open); $("h2 button", sec).setAttribute("aria-expanded", open); if (open) body.removeAttribute("hidden"); }
+        function end() { if (!open) body.setAttribute("hidden", "until-found"); }
+        if (smooth) return slide(body, open, apply, end);
+        if (body._a) { body._a.cancel(); body._a = null; body.style.overflow = body.style.boxSizing = body.style.display = ""; }
+        apply(); end();
       }
-      Object.keys(links).forEach(function (k) {
-        links[k].addEventListener("click", function (e) {
-          e.preventDefault();
-          document.getElementById("pd-" + k).scrollIntoView({ behavior: "smooth", block: "start" });
-          try { history.replaceState(null, "", "#pd-" + k); } catch (er) {}
-        });
+      cols.forEach(function (x) {
+        $("h2 button", x).addEventListener("click", function () { fold(x, !x.classList.contains("open"), true); });
+        // find-in-page opens the section that holds the match
+        $(".pd-fold", x).addEventListener("beforematch", function () { fold(x, true); });
       });
-      var secEls = $$(".pd-sec", app), ticking = false;
-      function spy() {
-        ticking = false;
-        var id = secEls[0].id.slice(3);
-        secEls.forEach(function (x) { if (x.getBoundingClientRect().top <= 160) id = x.id.slice(3); });
-        setOn(id);
-      }
-      window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
-      spy();
-      if (/^#pd-[a-z]+$/.test(location.hash)) { var t = document.querySelector(location.hash); if (t) setTimeout(function () { t.scrollIntoView(); }, 50); }
+      window.addEventListener("beforeprint", function () { cols.forEach(function (x) { fold(x, true); }); });
+      if (/^#pd-[a-z]+$/.test(location.hash)) { var t = document.querySelector(location.hash); if (t) { fold(t, true); setTimeout(function () { t.scrollIntoView(); }, 50); } }
     }
   }
 

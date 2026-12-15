@@ -1,0 +1,52 @@
+/* One spacing scale for phone and tablet, shared by every page.
+   --sy: above and below a section.  --gap: between blocks inside a section.
+   !important because each page carries its own older spacing rules. */
+
+@media (max-width:1000px){
+  :root{--sy:32px;--gap:24px}
+
+  /* sections */
+  main section.sec,main section.pd-rel,main section.pth-sec,main div.pth-hero{padding-top:var(--sy)!important;padding-bottom:var(--sy)!important;margin-top:0!important;margin-bottom:0!important}
+  main section.pth-sec + section.pth-sec{padding-top:0!important}
+  main section.nl{margin-top:8px!important;margin-bottom:8px!important;padding-top:var(--gap)!important}
+  main section.bt-hero{padding-top:var(--gap)!important;padding-bottom:var(--sy)!important;gap:var(--gap)!important}
+
+  /* blocks inside sections */
+  main .g3:not(.num),main .spot{gap:var(--gap)!important}
+  main .pp-h{padding-top:0!important}
+  main .pth-grid,main .pth-two{gap:var(--gap)!important}
+  main .pth-steps{gap:20px!important}
+  main .pth-sec p.sub{margin-bottom:20px!important}
+  main .pth-note{padding-top:var(--gap)!important;padding-bottom:0!important}
+  main .fqtop{margin-bottom:16px!important}
+  main .pr-head{padding-top:var(--gap)!important}
+  main .cs{padding-top:40px!important;padding-bottom:48px!important}
+
+  /* officer profile */
+  main .of{padding-top:20px!important;padding-bottom:24px!important;gap:20px!important}
+  main .of .lt{margin-bottom:20px!important}
+  main .of #of-about{margin:0 0 12px!important;padding-top:20px!important}
+  main .of #of-about + .blk{margin-bottom:20px!important}
+
+  /* policy detail */
+  main .pd-body{margin-top:20px!important;margin-bottom:24px!important}
+  main #ptPolicy .pd-sec:not(.pd-col){padding-top:20px!important;padding-bottom:24px!important}
+
+  /* expandable rows on both */
+  main .of .of-col button,main .pd-col h2 button{padding-top:16px!important;padding-bottom:16px!important}
+  main .of .of-in,main #ptPolicy .pd-col .pd-fold>.pd-card{padding-bottom:24px!important}
+  main .of .ofq .of-in{padding-bottom:0!important}
+  main #ptPolicy .pd-col .pd-fold>.pd-faq{padding-bottom:12px!important}
+}
+
+@media (max-width:600px){
+  :root{--sy:24px;--gap:20px}
+}
+
+/* phone: app feature list with the icon beside its text, about half the height */
+@media (max-width:600px){
+  main .f4g{gap:18px!important;margin-top:16px!important}
+  main .f4g .fc4{display:grid!important;grid-template-columns:28px minmax(0,1fr);column-gap:14px;row-gap:4px;align-content:start;min-height:0!important;padding:0!important}
+  main .f4g .fc4 svg{grid-column:1;grid-row:1 / span 2;width:28px!important;height:28px!important;margin:0!important}
+  main .f4g .fc4 h3,main .f4g .fc4 p{grid-column:2;margin:0!important}
+}
